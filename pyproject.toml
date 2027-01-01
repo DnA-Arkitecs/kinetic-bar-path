@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kinetic-bar-path"
+version = "0.1.0"
+description = "60fps 450mm-plate-calibrated barbell trajectory, velocity, J-curve shoulder torque, and ATP-PCr recovery analyzer (zero runtime dependencies)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Richman Chea" }]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+kinetic-bar-path = "kinetic_bar_path.cli:main"
+
+[tool.setuptools]
+packages = ["kinetic_bar_path"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

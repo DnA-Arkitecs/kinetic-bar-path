@@ -1,0 +1,14 @@
+# kinetic-bar-path (v0.1.0)
+
+> 60fps 450.0 mm competition-plate-calibrated barbell trajectory, velocity (`m/s`), sagittal J-curve shoulder moment-arm torque delta, and `ATP-PCr` phosphocreatine recovery analyzer + SVG overlay generator (pure Python 3.10+, zero runtime dependencies).
+
+## 1-Command Quickstart (No Clone Required)
+- Replay calibrated `117.5 kg` (`259 lb`) `60fps` bench J-curve autopsy:
+  `uvx --from git+https://github.com/DnA-Arkitecs/kinetic-bar-path kinetic-bar-path --demo`
+- Analyze any `x_px,y_px` CSV trace and emit JSON:
+  `uvx --from git+https://github.com/DnA-Arkitecs/kinetic-bar-path kinetic-bar-path --csv trace.csv --plate-px 354 --fps 60 --load-kg 117.5 --json`
+
+## Python API
+```python
+from kinetic_bar_path import calibrate_plate, analyze_trajectory, compare_jcurve_attempts, render_comparison_svg
+```
