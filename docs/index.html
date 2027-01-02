@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>kinetic-bar-path - 60fps Plate-Calibrated Barbell Kinematics &amp; Torque Simulator</title>
+<meta name="description" content="60fps 450mm-plate-calibrated barbell trajectory, concentric velocity, sagittal J-curve shoulder torque, and ATP-PCr recovery simulator.">
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface-muted: #F3F2EE;
+    --ink: #121418;
+    --ink-2: #3F4652;
+    --ink-3: #6B7280;
+    --line: #E4E2DC;
+    --line-strong: #CECBC2;
+    --accent: #14532D;
+    --accent-soft: #ECFDF3;
+    --warn: #9A3412;
+    --warn-soft: #FFF7ED;
+    --danger: #991B1B;
+    --danger-soft: #FEF2F2;
+    --brass: #9A7228;
+    --brass-soft: #FBF6EA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Helvetica, Arial, sans-serif;
+    line-height: 1.55;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header.nav {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(250, 249, 246, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 36px;
+  }
+  .nav-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; }
+  .overline { font-size: 14px; font-weight: 600; color: var(--brass); margin-bottom: 10px; }
+  h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.13; letter-spacing: -0.028em; font-weight: 700; text-wrap: balance; max-width: 24ch; }
+  h2 { font-size: clamp(20px, 2.5vw, 25px); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; text-wrap: balance; }
+  h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.015em; font-weight: 700; text-wrap: balance; }
+  .lead { margin-top: 12px; max-width: 66ch; font-size: 16.5px; color: var(--ink-2); text-wrap: pretty; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 15px; border-radius: 8px; font-size: 14px; font-weight: 600;
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+  .btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 7px; }
+  @media (hover: hover) {
+    .btn:hover { border-color: var(--ink); }
+    .btn-primary:hover { background: #232832; border-color: #232832; }
+  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .panel { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; margin-top: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 650; }
+  .badge-ok { background: var(--accent-soft); color: var(--accent); }
+  .badge-warn { background: var(--warn-soft); color: var(--warn); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  pre.codebox {
+    background: #121418; color: #F3F4F6; border-radius: 10px; padding: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+    overflow-x: auto; line-height: 1.5;
+  }
+  input[type="text"], textarea, select {
+    width: 100%; background: var(--surface); border: 1px solid var(--line-strong);
+    border-radius: 8px; padding: 10px 12px; font-size: 14.5px;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12.5px; font-weight: 650; color: var(--ink-3); }
+  @media (max-width: 860px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  input[type="range"] { width: 100%; accent-color: var(--ink); }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand">kinetic-bar-path &middot; DnA Arkitecs</div>
+    <div class="nav-actions">
+      <a class="btn btn-sm" href="https://richman-chea.pages.dev">Author Portfolio</a>
+      <a class="btn btn-sm btn-primary" href="https://github.com/DnA-Arkitecs/kinetic-bar-path" target="_blank" rel="noopener">GitHub Repo (uvx CLI)</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="overline">60fps Optical Biomechanics and Joint-Torque Telemetry</div>
+  <h1>A standard 450.0 mm competition plate turns any 60fps phone video into a calibrated torque lab.</h1>
+  <p class="lead">Adjust horizontal bar shift toward the shoulder axis (the Madsen &amp; McLaughlin 1984 J-curve) and inter-set rest time (Harris et al. 1976 ATP-PCr resynthesis) to see why bar-path geometry decides a maximal press long before full metabolic recovery.</p>
+
+  <div class="grid-2">
+    <section class="card">
+      <h3>Interactive Sagittal J-Curve &amp; Recovery Controls</h3>
+      <div style="margin-top:16px;">
+        <label style="display:flex;justify-content:space-between;font-size:14px;font-weight:650;">
+          <span>Bar Load</span><span id="loadVal" class="mono">117.5 kg (259 lb)</span>
+        </label>
+        <input type="range" id="loadSlider" min="60" max="220" step="2.5" value="117.5" style="margin-top:6px;">
+      </div>
+
+      <div style="margin-top:16px;">
+        <label style="display:flex;justify-content:space-between;font-size:14px;font-weight:650;">
+          <span>Horizontal Shift at Sticking Point (x_cm)</span><span id="shiftVal" class="mono">-6.8 cm (J-Curve Back)</span>
+        </label>
+        <input type="range" id="shiftSlider" min="-9.0" max="4.0" step="0.2" value="-6.8" style="margin-top:6px;">
+      </div>
+
+      <div style="margin-top:16px;">
+        <label style="display:flex;justify-content:space-between;font-size:14px;font-weight:650;">
+          <span>Rest Since Prior Max Effort</span><span id="restVal" class="mono">83 s</span>
+        </label>
+        <input type="range" id="restSlider" min="20" max="300" step="1" value="83" style="margin-top:6px;">
+      </div>
+
+      <div style="margin-top:16px;">
+        <label style="display:flex;justify-content:space-between;font-size:14px;font-weight:650;">
+          <span>450.0 mm Plate Diameter in Frame</span><span id="pxVal" class="mono">354 px (1.271 mm/px)</span>
+        </label>
+        <input type="range" id="pxSlider" min="200" max="520" step="2" value="354" style="margin-top:6px;">
+      </div>
+
+      <div class="grid-3" style="margin-top:18px;">
+        <div class="panel"><div style="font-size:12px;color:var(--ink-3);">Shoulder Torque</div><div id="torqueOut" style="font-size:21px;font-weight:700;margin-top:3px;"></div></div>
+        <div class="panel"><div style="font-size:12px;color:var(--ink-3);">Torque Delta vs +2.1cm</div><div id="deltaOut" style="font-size:21px;font-weight:700;margin-top:3px;"></div></div>
+        <div class="panel"><div style="font-size:12px;color:var(--ink-3);">ATP-PCr Restored</div><div id="atpOut" style="font-size:21px;font-weight:700;margin-top:3px;"></div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Sagittal Bar Trajectory (Side View)</h3>
+        <span id="liftBadge" class="badge badge-ok">LOCKOUT MAKE</span>
+      </div>
+      <svg id="pathSvg" viewBox="0 0 360 250" style="width:100%;height:auto;margin-top:12px;background:#121418;border-radius:12px;" role="img" aria-label="Calibrated sagittal bar path"></svg>
+      <pre class="codebox" style="margin-top:12px;">uvx --from git+https://github.com/DnA-Arkitecs/kinetic-bar-path kinetic-bar-path --demo</pre>
+    </section>
+  </div>
+</main>
+<script>
+function updateSim() {
+  const loadKg = parseFloat(document.getElementById("loadSlider").value);
+  const shiftCm = parseFloat(document.getElementById("shiftSlider").value);
+  const restS = parseFloat(document.getElementById("restSlider").value);
+  const platePx = parseFloat(document.getElementById("pxSlider").value);
+
+  const mmPerPx = (450.0 / platePx).toFixed(3);
+  document.getElementById("loadVal").textContent = loadKg.toFixed(1) + " kg (" + Math.round(loadKg * 2.20462) + " lb)";
+  document.getElementById("shiftVal").textContent = (shiftCm > 0 ? "+" : "") + shiftCm.toFixed(1) + " cm";
+  document.getElementById("restVal").textContent = restS + " s";
+  document.getElementById("pxVal").textContent = platePx + " px (" + mmPerPx + " mm/px)";
+
+  const baseArmM = 0.24 + 0.021; // +2.1 cm failed forward drift reference
+  const curArmM = Math.max(0.11, 0.24 + (shiftCm / 100.0));
+  const forceN = loadKg * 9.80665;
+  const baseTorque = forceN * baseArmM;
+  const curTorque = forceN * curArmM;
+  const pctDelta = ((curTorque - baseTorque) / baseTorque) * 100.0;
+
+  // Harris et al. 1976 fast/slow exponential PCr resynthesis approximation (t_half ~ 21-22s fast component)
+  const pcrPct = Math.min(99, Math.round(30 + 70 * (1 - Math.exp(-restS / 105))));
+
+  document.getElementById("torqueOut").textContent = Math.round(curTorque) + " N·m";
+  document.getElementById("deltaOut").textContent = (pctDelta > 0 ? "+" : "") + pctDelta.toFixed(1) + "%";
+  document.getElementById("deltaOut").style.color = pctDelta <= -10 ? "var(--accent)" : (pctDelta > 0 ? "var(--danger)" : "var(--ink)");
+  document.getElementById("atpOut").textContent = pcrPct + "%";
+
+  const badge = document.getElementById("liftBadge");
+  if (shiftCm <= -3.0) {
+    badge.className = "badge badge-ok";
+    badge.textContent = "EFFICIENT J-CURVE MAKE";
+  } else if (shiftCm <= 0.5) {
+    badge.className = "badge badge-warn";
+    badge.textContent = "VERTICAL PRESS (HIGH TORQUE)";
+  } else {
+    badge.className = "badge badge-danger";
+    badge.textContent = "ANTERIOR DRIFT STALL";
+  }
+
+  // Render SVG comparison: dashed red = +2.1cm drift stall; solid gold/emerald = current shiftCm curve
+  const xChest = 210;
+  const yChest = 205;
+  const yTop = 45;
+  const xTarget = xChest + (shiftCm * 9.5);
+  const xStall = xChest + (2.1 * 9.5);
+
+  const svg = document.getElementById("pathSvg");
+  svg.innerHTML = `
+    <line x1="145" y1="25" x2="145" y2="225" stroke="#374151" stroke-dasharray="4 4" stroke-width="1.5"/>
+    <text x="152" y="38" fill="#9CA3AF" font-size="11" font-family="system-ui">Shoulder Axis (GH Joint)</text>
+    <circle cx="${xChest}" cy="${yChest}" r="5" fill="#F59E0B"/>
+    <text x="${xChest + 10}" y="${yChest + 4}" fill="#D1D5DB" font-size="11" font-family="system-ui">Chest Touch (0 cm)</text>
+    <path d="M ${xChest} ${yChest} Q ${xStall + 12} 145 ${xStall} 118" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-dasharray="5 4"/>
+    <text x="${xStall + 8}" y="118" fill="#FCA5A5" font-size="11" font-family="system-ui">+2.1 cm Drift Stall</text>
+    <path d="M ${xChest} ${yChest} C ${xChest + (shiftCm * 6)} 155, ${xTarget} 105, ${xTarget} ${yTop}" fill="none" stroke="#22C55E" stroke-width="3.5" stroke-linecap="round"/>
+    <circle cx="${xTarget}" cy="${yTop}" r="5" fill="#22C55E"/>
+    <text x="18" y="232" fill="#9CA3AF" font-size="11" font-family="monospace">&larr; Back toward shoulders (-x_cm) | Toward hips (+x_cm) &rarr;</text>
+  `;
+}
+
+["loadSlider", "shiftSlider", "restSlider", "pxSlider"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateSim);
+});
+updateSim();
+</script>
+</body>
+</html>

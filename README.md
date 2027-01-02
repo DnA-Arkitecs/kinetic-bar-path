@@ -7,6 +7,8 @@
 
 **`60fps` `450.0 mm`-plate-calibrated barbell trajectory, velocity (`m/s`), sagittal J-curve shoulder torque, and `ATP-PCr` recovery analyzer.**
 
+**Interactive Browser Playground (zero install):** https://dna-arkitecs.github.io/kinetic-bar-path/
+
 ![60fps Plate-Calibrated J-Curve Telemetry](assets/demo.svg)
 
 Most gym bar-path apps draw uncalibrated pixel lines with no physical scale and no joint-torque math. Because an IPF/USAPL competition `20 kg` or `25 kg` plate has an exact **`450.0 mm` diameter**, a side-view `60fps` camera frame gives an immediate physical scale (`mm/px`) with zero external sensors.
